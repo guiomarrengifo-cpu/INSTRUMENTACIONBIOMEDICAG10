@@ -1,0 +1,19 @@
+* Lab4_G10_ac.cir - Filtro pasa-bajos Sallen-Key de ganancia unitaria (Grupo G10, R = 33 k)
+* Analisis AC de 1 Hz a 10 kHz, 100 puntos por decada. Exportar con File > Export data as text.
+* Pines de UniversalOpAmp2: In+ In- V+ V- OUT
+.param f=10  ; no se usa en .ac
+V1 in 0 SINE(0 0.5 {f}) AC 1
+R1 in nA 33k
+R2 nA nB 33k
+C1 nA out 220n
+C2 nB 0 100n
+XU1 nB out vcc vee out level2 Avol=1Meg GBW=10Meg Slew=10Meg ilimit=25m rail=0 Vos=0 phimargin=45 en=0 enk=0 in=0 ink=0 Rin=500Meg
+Vcc vcc 0 12
+Vee 0 vee 12
+.lib UniversalOpAmp2.lib
+.ac dec 100 1 10k
+.meas AC G40 FIND mag(V(out)) AT 40
+.meas AC G150 FIND mag(V(out)) AT 150
+.meas AC G500 FIND mag(V(out)) AT 500
+.meas AC fc WHEN mag(V(out))=0.70711 FALL=1
+.end
