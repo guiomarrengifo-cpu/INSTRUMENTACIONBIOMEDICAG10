@@ -1,0 +1,40 @@
+* Lab5_G10.cir - Cadena de acondicionamiento de ECG (Instrumentacion Biomedica III, Grupo G10)
+* Abrir en LTspice (File > Open, tipo .cir/.net) en la misma carpeta que ECG_G10.txt y pulsar Run.
+* Fuentes que simulan la senal de los electrodos (serie, + hacia inp)
+Vcm    inm  0    SINE(0 1 60)
+VECG   necg inm  PWL file=ECG_G10.txt
+Vruido inp  necg SINE(0 0.1m 1k)
+* Alimentacion
+Vcc vcc 0 12
+Vee 0 vee 12
+* Amplificador de instrumentacion (3 AO). Pines UniversalOpAmp2: In+ In- V+ V- OUT
+XU1 inp n1 vcc vee o1 level2 Avol=1Meg GBW=10Meg Slew=10Meg ilimit=25m rail=0 Vos=0 phimargin=45 en=0 enk=0 in=0 ink=0 Rin=500Meg
+XU2 inm n2 vcc vee o2 level2 Avol=1Meg GBW=10Meg Slew=10Meg ilimit=25m rail=0 Vos=0 phimargin=45 en=0 enk=0 in=0 ink=0 Rin=500Meg
+R1a o1 n1 10k
+R1b o2 n2 10k
+Rg  n1 n2 200
+R2a o1 p3 10k
+R3a p3 0  100k
+R2b o2 m3 10k
+R3b m3 ina 100k
+XU3 p3 m3 vcc vee ina level2 Avol=1Meg GBW=10Meg Slew=10Meg ilimit=25m rail=0 Vos=0 phimargin=45 en=0 enk=0 in=0 ink=0 Rin=500Meg
+* Filtro pasa-bajos Sallen-Key (laboratorio 4), R = 33 k del grupo G10
+R1 ina nA 33k
+R2 nA  nB 33k
+C1 nA  out 220n
+C2 nB  0   100n
+XU4 nB out vcc vee out level2 Avol=1Meg GBW=10Meg Slew=10Meg ilimit=25m rail=0 Vos=0 phimargin=45 en=0 enk=0 in=0 ink=0 Rin=500Meg
+.lib UniversalOpAmp2.lib
+.tran 0 6 0 20u
+.options plotwinsize=0
+* Mediciones (desde t = 1 s)
+.meas TRAN Vpp_inp   PP V(inp) FROM 1 TO 6
+.meas TRAN pico_dif  MAX V(inp)-V(inm) FROM 1 TO 6
+.meas TRAN Vmax_ina  MAX V(ina) FROM 1 TO 6
+.meas TRAN Vmax_out  MAX V(out) FROM 1 TO 6
+.meas TRAN tR1 WHEN V(out)=0.9 RISE=2
+.meas TRAN tR2 WHEN V(out)=0.9 RISE=3
+.meas TRAN tR3 WHEN V(out)=0.9 RISE=4
+.meas TRAN tR4 WHEN V(out)=0.9 RISE=5
+.meas TRAN tR5 WHEN V(out)=0.9 RISE=6
+.end
